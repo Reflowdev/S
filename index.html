@@ -7,9 +7,11 @@
 <meta name="description" content="Мои социальные сети">
 <meta property="og:title" content="mrsh1zuky"><meta property="og:description" content="Мои социальные сети">
 <link rel="canonical" href="https://reflowdev.github.io/S/">
-<link rel="icon" href="icon.png" type="image/png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="icon-apple.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="mrsh1zuky">
 <meta property="og:type" content="profile"><meta property="og:url" content="https://reflowdev.github.io/S/"><meta property="og:image" content="https://reflowdev.github.io/S/preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#17506a">
+<meta name="theme-color" content="#04111f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link id="fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600&#38;family=Onest:wght@400;600&#38;display=swap">
 <style id="css">
@@ -314,6 +316,8 @@ body:not(.editing)[data-lay=live]:not([data-cd=none]) .in{padding:36px;margin-to
 /* бейдж */
 .by{width:4.400em;height:8em;right:2em;top:-1em;transform-origin:50% 0;animation:pen 2.600s ease-in-out infinite alternate}@keyframes pen{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}.la1{left:1.900em;top:0;width:.6em;height:2.600em;background:repeating-linear-gradient(#fff 0 .3em,#ffffff99 .3em .6em)}.cd1{left:0;right:0;top:2.400em;height:5.600em;border-radius:.5em;background:#fff;box-shadow:0 .6em 1.200em #0005}.cd1::before{content:"";position:absolute;left:50%;top:.3em;width:1.200em;height:.32em;margin-left:-.6em;border-radius:1em;background:#c9cede}.ph1{left:.95em;top:.95em;width:2.500em;height:2.500em;border-radius:50%;overflow:hidden}.cd1 u{left:.7em;right:.7em;height:.36em;top:3.850em;border-radius:1em;background:var(--c)}.cd1 u:nth-of-type(2){top:4.450em;left:1.100em;right:1.100em;background:#d2d3dc}.cd1 u:nth-of-type(3){display:none}
 @container (min-aspect-ratio:3/2){.by{right:4em;font-size:1.100em}}@container (max-aspect-ratio:2/3){.by{font-size:1.450em;right:1.200em}}
+
+#app{justify-self:center;display:flex;align-items:center;gap:9px;min-height:48px;padding:0 20px 0 16px;border:0;border-radius:99px;background:color-mix(in srgb,var(--ink) 16%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:600 16px var(--fb);cursor:pointer}#app[hidden]{display:none}
 </style>
 </head>
 <body style="--bg:#17506a;--ink:#ffffff;--ac:#46f5b0;--c2:#46f5b0;--c3:#f06ad0;--bc:#ffffff;--bt:#ffffff;--bo:15%;--r:20px;--gp:10px;--fn:&#39;Unbounded&#39;,&#39;Onest&#39;,system-ui,sans-serif;--fw:600;--fi:normal;--ls:-.03em;--fk:0.800;--fb:&#39;Onest&#39;,system-ui,sans-serif;--bk:1;--as:112px;--shp:circle(50%);--rc:#ffffff;--sky:linear-gradient(180deg,#04111f,#17506a 70%);--cc:#ffffff;--dm:0" data-b="glass" data-lay="live" data-br="badge" data-an="deep" data-tx="none" data-al="center" data-cd="none" data-rg="line" data-sh="circle" data-tone="dark">
@@ -837,7 +841,7 @@ let dcKey='';function deco(){const L=A.s.L,k=[L.dc,L.dc==='none'?'':[W,H,L.c]].j
 // ---- Отрисовка
 const blobs={},src=(id,b)=>{const d=A.md[id];if(!d)return'';if(!b)return d;if(blobs[id])return blobs[id];const[h,q]=d.split(','),s=atob(q),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return blobs[id]=URL.createObjectURL(new Blob([u],{type:h.slice(5).split(';')[0]}))};
 let bgKey='',fHref='',scKey='';
-A.paint=()=>{const s=A.s,L=s.L,d=dress(s),B=document.body;for(const k in d.v)B.style.setProperty(k,d.v[k]);for(const k in d.a)B.dataset[k]=d.a[k];$('meta[name=theme-color]')?.setAttribute('content',d.v['--bg']);document.documentElement.style.background=d.v['--bg'];
+A.paint=()=>{const s=A.s,L=s.L,d=dress(s),B=document.body;for(const k in d.v)B.style.setProperty(k,d.v[k]);for(const k in d.a)B.dataset[k]=d.a[k];$('meta[name=theme-color]')?.setAttribute('content',L.c[0]);document.documentElement.style.background=d.v['--bg'];
  const k=[L.sc,L.bg,L.px].join();if(scKey&&k!==scKey)A.fade();scKey=k;glc.classList.toggle('px',L.px>0);
  if(bgKey!==L.bg){bgKey=L.bg;bm.replaceChildren();const u=L.bg&&A.md[L.bg];if(u){const v=/^data:video/.test(u),e=document.createElement(v?'video':'img');if(v){e.muted=true;e.loop=true;e.autoplay=true;e.playsInline=true;e.setAttribute('muted','');e.setAttribute('playsinline','');e.src=src(L.bg,1);e.play?.().catch(()=>{})}else{e.alt='';e.src=u}bm.append(e)}}
  bm.style.filter=L.bg&&L.bb?`blur(${L.bb}px)`:'';bm.style.inset=L.bg&&L.bb?-L.bb*2+'px':'';$('#dim').style.opacity=L.bg?L.dm:0;
@@ -871,6 +875,13 @@ setInterval(()=>document.querySelectorAll('time[data-tz]').forEach(t=>t.textCont
 A.KIND=KIND;A.src=src;A.fit=fit;
 A.paint();A.draw();A.gate();document.fonts?.ready.then(fit);document.fonts?.addEventListener?.('loadingdone',fit);document.body.classList.add('in1');setTimeout(()=>document.body.classList.remove('in1'),1300);A.type();requestAnimationFrame(t=>{last=t;tick(t)});
 return A})();
+</script>
+<script>
+// Установка как приложения: кнопка видна, только когда браузер это умеет и сайт ещё не установлен
+{let ask;const b=document.createElement('button');b.id='app';b.type='button';b.hidden=true;b.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 19.500h14"/></svg>Установить как приложение';
+document.querySelector('.in').append(b);addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false});addEventListener('appinstalled',()=>{b.hidden=true;App.say('Готово, приложение установлено')});
+b.onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;b.hidden=true};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
 </body>
 </html>

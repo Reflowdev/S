@@ -318,6 +318,7 @@ body:not(.editing)[data-lay=live]:not([data-cd=none]) .in{padding:36px;margin-to
 @container (min-aspect-ratio:3/2){.by{right:4em;font-size:1.100em}}@container (max-aspect-ratio:2/3){.by{font-size:1.450em;right:1.200em}}
 
 #app{justify-self:center;display:flex;align-items:center;gap:9px;min-height:48px;padding:0 20px 0 16px;border:0;border-radius:99px;background:color-mix(in srgb,var(--ink) 16%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:600 16px var(--fb);cursor:pointer}#app[hidden]{display:none}
+#me{position:fixed;z-index:40;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:13px 24px;border:4px solid #fff;border-radius:99px;background:#17151f;color:#fff;font:600 16px/1.2 var(--fb);text-decoration:none;box-shadow:0 10px 34px -6px rgba(0,0,0,.5)}
 </style>
 </head>
 <body style="--bg:#17506a;--ink:#ffffff;--ac:#46f5b0;--c2:#46f5b0;--c3:#f06ad0;--bc:#ffffff;--bt:#ffffff;--bo:15%;--r:20px;--gp:10px;--fn:&#39;Unbounded&#39;,&#39;Onest&#39;,system-ui,sans-serif;--fw:600;--fi:normal;--ls:-.03em;--fk:0.800;--fb:&#39;Onest&#39;,system-ui,sans-serif;--bk:1;--as:112px;--shp:circle(50%);--rc:#ffffff;--sky:linear-gradient(180deg,#04111f,#17506a 70%);--cc:#ffffff;--dm:0" data-b="glass" data-lay="live" data-br="badge" data-an="deep" data-tx="none" data-al="center" data-cd="none" data-rg="line" data-sh="circle" data-tone="dark">
@@ -752,7 +753,7 @@ function page(s,md,P){const used={},put=k=>{if(k&&md[k])used[k]=md[k]};put(s.ava
 ${P.ed?`<meta name="claude:search" content="Личная страница со ссылками на соцсети, как «ссылка в био» или Linktree. Сверху аватар, имя и пара слов, ниже кнопки соцсетей на живом анимированном фоне. Владелец меняет ссылки, фото, тему, фон, шрифты, кнопки и музыку прямо на странице. A link-in-bio page with animated backgrounds and a built-in editor.">
 `:''}<meta name="description" content="${esc(ds)}">
 <meta property="og:title" content="${esc(t)}"><meta property="og:description" content="${esc(ds)}">
-<meta name="theme-color" content="${d.v['--bg']}">
+<meta name="theme-color" content="${s.L.c[0]}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link id="fonts" rel="stylesheet" href="${esc(fontURL(s))}">
 <style id="css">${P.css}</style>
@@ -876,12 +877,14 @@ A.KIND=KIND;A.src=src;A.fit=fit;
 A.paint();A.draw();A.gate();document.fonts?.ready.then(fit);document.fonts?.addEventListener?.('loadingdone',fit);document.body.classList.add('in1');setTimeout(()=>document.body.classList.remove('in1'),1300);A.type();requestAnimationFrame(t=>{last=t;tick(t)});
 return A})();
 </script>
-<script>
+<script id="extra">
 // Установка как приложения: кнопка видна, только когда браузер это умеет и сайт ещё не установлен
 {let ask;const b=document.createElement('button');b.id='app';b.type='button';b.hidden=true;b.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 19.500h14"/></svg>Установить как приложение';
 document.querySelector('.in').append(b);addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;b.hidden=false});addEventListener('appinstalled',()=>{b.hidden=true;App.say('Готово, приложение установлено')});
 b.onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;b.hidden=true};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Кнопка владельца: только в браузере, где он сам ввёл свой ключ на странице edit/. Без ключа ничего не сохранить
+try{if(localStorage.getItem('mrsh1zuky-key')){const a=document.createElement('a');a.id='me';a.href='edit/';a.textContent='Изменить';document.body.append(a);document.querySelector('#page').style.paddingBottom='calc(104px + env(safe-area-inset-bottom,0px))'}}catch{}}
 </script>
 </body>
 </html>

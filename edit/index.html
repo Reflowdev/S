@@ -778,7 +778,7 @@ const second=s=>({...other(s.L),...s.L2}),delta=(a,b)=>{const o={};for(const k i
 const DEF={v:2,name:'',nick:'',bio:'',place:'',tz:'',ava:'a:cat',ax:50,ay:35,az:1,links:[],mus:null,gate:0,gt:'',eng:1,L2:null,th:1,tha:0};
 const bgOf=L=>L.sc==='flat'?L.c[0]:L.c[1];
 // v1 — страницы до живых карточек: переводим на них
-const norm=s=>{const L={...BASE,...s.L};if(!(s.v>1)){L.lay='live';L.an='deep'}const m=s.mus;return{...DEF,...s,mus:m?m.id?{...MUS,l:[{id:m.id,t:m.t||'',a:m.a||'',c:'',d:0}]}:{...MUS,...m,l:(m.l||[]).map(t=>({...t}))}:null,en:{...s.en},L2:s.L2&&Object.keys(s.L2).length?{...s.L2}:null,L,v:2}};
+const norm=s=>{const L={...BASE,...s.L};if(!(s.v>1)){L.lay='live';L.an='deep'}const{bt,...m}=s.mus||{};return{...DEF,...s,mus:s.mus?m.id?{...MUS,l:[{id:m.id,t:m.t||'',a:m.a||'',c:'',d:0}]}:{...MUS,...m,l:(m.l||[]).map(t=>({...t}))}:null,en:{...s.en},L2:s.L2&&Object.keys(s.L2).length?{...s.L2}:null,L,v:2}};
 
 // Куда ведёт ссылка: {url, sub, copy}
 const CLEAN=u=>{try{u=new URL(u);if(u.protocol==='http:')u.protocol='https:';return/^(https|mailto|tel):$/.test(u.protocol)?u.href:''}catch{return''}};
@@ -869,7 +869,7 @@ function lay(Z,cols){const memo={},step=(h,z)=>{const c=h.indexOf(Math.min(...h)
  const go=(i,h)=>{const m=Math.min(...h);h=h.map(v=>v-m);const k=i+':'+h;if(k in memo)return memo[k];if(i===Z.length)return memo[k]=h.some(v=>v)?null:{c:0};let b=null;for(const z of'swtf'){const s=step(h,z);if(!s)continue;const r=go(i+1,s[0]);if(!r)continue;const c=r.c+(Z[i][1]?(Z[i][1]===z?0:7):COST[Z[i][0]][z]);if(!b||c<b.c)b={c,z,r}}return memo[k]=b};
  let b=go(0,Array(cols).fill(0)),h=Array(cols).fill(0);const out=[];for(let i=0;i<Z.length;i++,b=b?.r){const z=b?.z||'s',s=step(h,z),y=Math.min(...h);out.push(`${y+1}/${s[1]+1}/span ${z==='t'?2:1}/span ${z==='w'?2:z==='f'?cols:1}`);h=s[0]}return out}
 // ---- Плеер. Вид: vinyl — пластинка выезжает из обложки, cover — просто обложка, mini — только кнопка звука
-const MUS={l:[],vol:50,look:'vinyl',sh:0,eqb:1,bt:1};
+const MUS={l:[],vol:50,look:'vinyl',sh:0,eqb:1};
 const tracks=(s,md)=>(s.mus?.l||[]).filter(t=>md[t.id]);
 // Все загруженные файлы, которые нужны странице
 const mids=s=>[...new Set([s.ava,s.L.bg,s.L2?.bg,...(s.mus?.l||[]).flatMap(t=>[t.id,t.c])].filter(k=>/^m/.test(k||'')))];
@@ -888,18 +888,18 @@ const HZ=[32,64,125,250,500,1000,2000,4000,8000,16000];
 const FX0={p:'off',e:[0,0,0,0,0,0,0,0,0,0],rv:0,rl:1.6,sp:100,pn:0,lo:0,hi:0,dr:0,cr:0,wb:0};
 const SND={
 off:['Оригинал','Original','M9 17.500V6l10-2v11.500M9 17.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0M19 15.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0',{}],
-bass:['Бас','Bass boost','M6 3h12v18H6zM12 10.500a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 6.500v.01',{e:[9,8,5,2,0,0,0,1,2,2],dr:10}],
-car:['В тачке','In the car','M4 16v-4l2-5.500h12l2 5.500v4M4 12h16M4 16h16M5 16v2.500M19 16v2.500M7.500 14v.01M16.500 14v.01',{e:[10,11,7,1,-3,-3,-1,0,-1,-4],rv:16,rl:.35,dr:16,lo:10}],
-street:['Тачка под окном','Car outside','M4 4h16v16H4zM12 4v16M4 12h16',{e:[11,12,9,3,-6,-12,-12,-12,-12,-12],lo:86,rv:24,rl:.7,dr:30}],
-club:['Клуб','Club','M12 2v4M12 6a7 7 0 1 0 0 14 7 7 0 0 0 0-14M5.400 11h13.200M5.400 15h13.200M12 6c-3.500 4-3.500 10 0 14M12 6c3.500 4 3.500 10 0 14',{e:[9,8,4,0,-2,-1,1,2,3,3],rv:24,rl:1.3,dr:12}],
-hall:['Концерт','Concert','M3 20h18M5 20V9M19 20V9M3 9c5 0 8-2 9-5 1 3 4 5 9 5M9 20v-6h6v6',{e:[2,2,1,0,0,1,2,3,3,2],rv:48,rl:3}],
-d8:['8D','8D','M12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M17.500 8.500C20 9.200 21 10.500 21 12c0 2.800-4 5-9 5s-9-2.200-9-5 4-5 9-5M9.500 4.500 12 7 9.500 9.500',{pn:100,rv:22,rl:1.8,e:[3,2,1,0,0,0,1,2,2,2]}],
-slow:['Slowed','Slowed','M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9',{sp:84,rv:40,rl:2.8,e:[4,4,2,0,-1,-1,-1,-1,-2,-3]}],
-fast:['Nightcore','Nightcore','M13 3 5 13.500h6L10 21l9-11h-6.500z',{sp:125,e:[2,1,0,0,0,1,2,3,3,2]}],
-lofi:['Lo-fi','Lo-fi','M3 6h18v12H3zM8 10.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3M16 10.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3M9.500 12h5M7 18l1.500-2.500h7L17 18',{lo:38,hi:38,dr:26,cr:42,wb:26,sp:96,e:[0,2,3,2,0,-1,-2,-4,-6,-8]}],
-radio:['Старое радио','Old radio','M4 9h16v11H4zM6.500 9 17 4M8.500 12a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M14.500 13h3M14.500 16.500h3',{hi:75,lo:41,dr:55,cr:34,e:[-12,-12,-8,0,4,6,5,0,-8,-12]}],
-water:['Под водой','Underwater','M3 8c2 0 2-2 4.500-2S10 8 12 8s2-2 4.500-2S19 8 21 8M3 13c2 0 2-2 4.500-2s2.500 2 4.500 2 2-2 4.500-2 2.500 2 4.500 2M3 18c2 0 2-2 4.500-2s2.500 2 4.500 2 2-2 4.500-2 2.500 2 4.500 2',{lo:85,wb:70,rv:34,rl:2.2,e:[3,4,3,0,0,0,0,0,0,0]}],
-wall:['За стеной','Next door','M3 5h18v14H3zM3 9.700h18M3 14.300h18M9 5v4.700M15 9.700v4.600M9 14.300V19',{lo:73,rv:28,rl:.9,e:[4,5,3,0,-3,-6,-8,-8,-8,-8]}],
+bass:['Бас','Bass boost','M6 3h12v18H6zM12 10.500a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 6.500v.01',{e:[10,11,7,2,0,0,0,1,2,2]}],
+car:['В тачке','In the car','M4 16v-4l2-5.500h12l2 5.500v4M4 12h16M4 16h16M5 16v2.500M19 16v2.500M7.500 14v.01M16.500 14v.01',{e:[11,12,9,3,-3,-4,-2,-1,-2,-5],rv:16,rl:.35,lo:10}],
+street:['Тачка под окном','Car outside','M4 4h16v16H4zM12 4v16M4 12h16',{e:[11,12,9,3,-6,-12,-12,-12,-12,-12],lo:86,rv:24,rl:.7}],
+club:['Клуб','Club','M12 2v4M12 6a7 7 0 1 0 0 14 7 7 0 0 0 0-14M5.400 11h13.200M5.400 15h13.200M12 6c-3.500 4-3.500 10 0 14M12 6c3.500 4 3.500 10 0 14',{e:[10,11,6,0,-2,-1,1,2,3,3],rv:24,rl:1.3}],
+hall:['Концерт','Concert','M3 20h18M5 20V9M19 20V9M3 9c5 0 8-2 9-5 1 3 4 5 9 5M9 20v-6h6v6',{e:[3,3,1,0,0,1,2,3,3,2],rv:48,rl:3}],
+d8:['8D','8D','M12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M17.500 8.500C20 9.200 21 10.500 21 12c0 2.800-4 5-9 5s-9-2.200-9-5 4-5 9-5M9.500 4.500 12 7 9.500 9.500',{pn:100,rv:22,rl:1.8,e:[4,4,1,0,0,0,1,2,2,2]}],
+slow:['Slowed','Slowed','M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9',{sp:84,rv:40,rl:2.8,e:[5,6,3,0,-1,-1,-1,-1,-2,-3]}],
+fast:['Nightcore','Nightcore','M13 3 5 13.500h6L10 21l9-11h-6.500z',{sp:125,e:[4,3,0,0,0,1,2,3,3,2]}],
+lofi:['Lo-fi','Lo-fi','M3 6h18v12H3zM8 10.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3M16 10.500a1.500 1.500 0 1 0 0 3 1.500 1.500 0 0 0 0-3M9.500 12h5M7 18l1.500-2.500h7L17 18',{lo:38,hi:38,dr:14,cr:42,wb:26,sp:96,e:[0,3,4,2,0,-1,-2,-4,-6,-8]}],
+radio:['Старое радио','Old radio','M4 9h16v11H4zM6.500 9 17 4M8.500 12a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M14.500 13h3M14.500 16.500h3',{hi:75,lo:41,dr:34,cr:34,e:[-12,-12,-8,0,4,6,5,0,-8,-12]}],
+water:['Под водой','Underwater','M3 8c2 0 2-2 4.500-2S10 8 12 8s2-2 4.500-2S19 8 21 8M3 13c2 0 2-2 4.500-2s2.500 2 4.500 2 2-2 4.500-2 2.500 2 4.500 2M3 18c2 0 2-2 4.500-2s2.500 2 4.500 2 2-2 4.500-2 2.500 2 4.500 2',{lo:85,wb:70,rv:34,rl:2.2,e:[4,6,4,0,0,0,0,0,0,0]}],
+wall:['За стеной','Next door','M3 5h18v14H3zM3 9.700h18M3 14.300h18M9 5v4.700M15 9.700v4.600M9 14.300V19',{lo:73,rv:28,rl:.9,e:[5,7,4,0,-3,-6,-8,-8,-8,-8]}],
 voice:['Голос','Vocals','M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6',{e:[-5,-4,-2,0,3,5,5,3,1,0]}],
 clear:['Кристалл','Crystal','M6 4h12l3 5-9 11L3 9zM3 9h18M9 9l3 11 3-11M9 9l1.500-5M15 9l-1.500-5',{e:[0,0,-1,-1,0,1,3,5,7,8]}]};
 const SOWN=['Свой','Custom','M6 4v7M6 15v5M12 4v3M12 11v9M18 4v9M18 17v3M3.500 13h5M9.500 9h5M15.500 15h5'];
@@ -907,23 +907,37 @@ const preset=id=>({...FX0,...SND[id]?.[3],p:SND[id]?id:'off',e:[...(SND[id]?.[3]
 // В треке лежит {p:'car'} или полный набор ручек, если звук свой
 const sound=f=>!f?preset('off'):f.p==='own'?{...FX0,...f,e:[...(f.e||FX0.e)]}:preset(f.p);
 const sname=f=>(f.p==='own'?SOWN:SND[f.p]||SND.off)[LG==='en'?1:0];
-const cutLo=v=>20000*Math.pow(.01,v/100),cutHi=v=>10*Math.pow(150,v/100);
-// Сколько громкости прибавил или отнял эквалайзер: пресеты звучат примерно одинаково громко
-const EAR=[.3,.8,1.1,1.1,1,1,1.1,1.1,.8,.3];
-const even=f=>{let a=0,b=0;const l=cutLo(f.lo),u=cutHi(f.hi);HZ.forEach((h,i)=>{a+=EAR[i]*10**(f.e[i]/10)/(1+(h/l)**8)/(1+(u/h)**8);b+=EAR[i]});return clamp(Math.sqrt(b/a),.28,2.4)*(1-f.rv/100*.15)};
+const cutLo=v=>20000*Math.pow(.01,v/100),cutHi=v=>Math.max(22,10*Math.pow(150,v/100));
+// Фильтр полосы: колокол, у 16 кГц полка. CF — его коэффициенты при усилении g дБ, AT — сколько он даёт на частоте h
+const TAU2=Math.PI*2,EQQ=1.25,CF=(i,g,r)=>{const A=10**(g/40),w=TAU2*(i===9?11e3:HZ[i])/r,c=Math.cos(w),s=Math.sin(w);if(i<9){const a=s/2/EQQ;return[1+a*A,-2*c,1-a*A,1+a/A,-2*c,1-a/A]}const q=2*Math.sqrt(A)*s*Math.SQRT1_2;return[A*(A+1+(A-1)*c+q),-2*A*(A-1+(A+1)*c),A*(A+1+(A-1)*c-q),A+1-(A-1)*c+q,2*(A-1-(A+1)*c),A+1-(A-1)*c-q]};
+const AT=(k,h,r)=>{const w=TAU2*Math.min(h,r*.49)/r,c=Math.cos(w),d=Math.cos(2*w),p=(a,b,e)=>a*a+b*b+e*e+2*(a*b+b*e)*c+2*a*e*d;return 10*Math.log10(p(k[0],k[1],k[2])/p(k[3],k[4],k[5]))};
+// Соседние полосы складываются, поэтому усиления подбираются так, чтобы на каждой частоте вышло ровно то, что на ползунке
+const solve=(e,r)=>{const g=[...e];for(let n=0;n<9;n++)for(let i=0;i<10;i++){let s=0;for(let j=0;j<10;j++)if(g[j])s+=AT(CF(j,g[j],r),HZ[i],r);g[i]=clamp(g[i]+(e[i]-s)*.85,-18,18)}return g};
+// Обычная современная песня: h — частота, p — сколько там энергии, k — насколько её слышит ухо
+const SONG=Array.from({length:31},(_,i)=>{const h=20*2**(i/3),o=Math.log2(h/63);return{h,p:10**((-12.5-(o<0?-o*(o<-1?9:7):o<6?o*2.67:16+(o-6)*7.2))/10),k:(h*h/(h*h+1444))**2*(h>1500?2.2:1)}});
+// peak — во сколько раз подскочат пики от таких настроек, mid — какие они без басов, loud — во сколько раз станет громче на слух
+const fore=(f,g,r)=>{let a=0,b=0,c=0,d=0,m=0;const l=cutLo(f.lo),u=cutHi(f.hi),K=g.map((v,i)=>v&&CF(i,v,r)).filter(Boolean);for(const s of SONG){let q=0;for(const k of K)q+=AT(k,s.h,r);q=10**(q/10)/(1+(s.h/l)**8)/(1+(u/s.h)**8);a+=s.p*q;b+=s.p;c+=s.p*q*s.k;d+=s.p*s.k;if(s.h>160)m+=s.p*q}return{peak:Math.sqrt(a/b),mid:Math.sqrt(m/b),loud:Math.sqrt(c/d)}};
 const rooms={},room=(x,s)=>rooms[s.toFixed(2)+x.sampleRate]??=(()=>{const r=x.sampleRate,n=Math.max(64,r*s|0),b=x.createBuffer(2,n,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);let l=0;for(let i=0;i<n;i++){const q=i/n;l+=(1-(.12+.78*q))*((Math.random()*2-1)*(1-q)**2.4*Math.exp(-2.200*q)-l);d[i]=l}}return b})();
 const dust=x=>{const r=x.sampleRate,b=x.createBuffer(2,r*5,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.014;for(let k=0;k<76;k++){const p=Math.random()*d.length|0,a=(.12+Math.random()**3*.88)*(Math.random()<.5?-1:1),m=3+Math.random()*26|0;for(let j=0;j<m&&p+j<d.length;j++)d[p+j]+=a*(1-j/m)*(Math.random()*.6+.7)}}return b};
-const bend=k=>{const c=new Float32Array(1025),t=Math.tanh(k);for(let i=0;i<1025;i++)c[i]=Math.tanh(k*(i/512-1))/t;return c};
-// Цепочка обработки. x — звуковой движок браузера, inn — вход, out — выход
-function rack(x){const G=(v=1)=>{const g=x.createGain();g.gain.value=v;return g},B=(t,f,q)=>{const b=x.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;return b},O=(h,g,...to)=>{const o=x.createOscillator();o.frequency.value=h;o.connect(g);to.forEach(p=>g.connect(p));o.start()};
- const inn=G(),hp=[B('highpass',10,.54),B('highpass',10,1.3)],eq=HZ.map((h,i)=>B(i?i===9?'highshelf':'peaking':'lowshelf',i?i===9?11000:h:48,1.15)),sh=x.createWaveShaper(),post=G(),vib=x.createDelay(.1),lp=[B('lowpass',2e4,.54),B('lowpass',2e4,1.3)],pan=x.createStereoPanner?x.createStereoPanner():G(),dry=G(),wet=G(0),cv=x.createConvolver(),trim=G(),crk=G(0),lim=x.createDynamicsCompressor(),out=G(.84);
- sh.oversample='2x';vib.delayTime.value=.012;[inn,...hp,...eq,sh,post,vib,...lp,pan,dry,trim,lim,out].reduce((a,b)=>(a.connect(b),b));lp[1].connect(cv);cv.connect(wet);wet.connect(trim);
- lim.threshold.value=-4;lim.knee.value=4;lim.ratio.value=16;lim.attack.value=.002;lim.release.value=.12;const d=x.createBufferSource();d.buffer=dust(x);d.loop=true;d.connect(crk);crk.connect(trim);d.start();
- const spin=G(0),wow=G(0),swim=G(0);if(pan.pan)O(.1,spin,pan.pan);O(.55,wow,vib.delayTime);O(.23,swim,lp[0].detune,lp[1].detune);let k0=-1,r0=0,rt;
- const set=(f,now)=>{const t=x.currentTime,to=(p,v,k=.07)=>{if(now)p.value=v;else{p.cancelScheduledValues(t);p.setTargetAtTime(v,t,k)}},k=1+f.dr/100*7,top=x.sampleRate/2-50;f.e.forEach((g,i)=>to(eq[i].gain,g));hp.forEach(h=>to(h.frequency,cutHi(f.hi)));lp.forEach(l=>to(l.frequency,Math.min(top,cutLo(f.lo))));if(k!==k0)sh.curve=f.dr?bend(k0=k):(k0=k,null);to(post.gain,f.dr?(Math.tanh(k)/k)**.72:1);
-  const w=f.rv/100*1.15,go=()=>to(wet.gain,w,.12);to(dry.gain,1-f.rv/100*.4);clearTimeout(rt);if(f.rv&&r0!==f.rl){if(now||!r0){cv.buffer=room(x,r0=f.rl);go()}else{to(wet.gain,0,.03);rt=setTimeout(()=>{cv.buffer=room(x,r0=f.rl);const n=x.currentTime;wet.gain.cancelScheduledValues(n);wet.gain.setTargetAtTime(w,n,.12)},130)}}else go();
-  to(trim.gain,even(f),.1);to(spin.gain,f.pn/100*.94,.3);to(wow.gain,f.wb/100*.004,.2);to(swim.gain,f.lo>60?f.wb*7:0,.2);to(crk.gain,f.cr/100*.17,.1)};
- return{inn,out,set}}
+const bend=k=>{const c=new Float32Array(2049),t=Math.tanh(k);for(let i=0;i<2049;i++)c[i]=Math.tanh(k*(i/512-2))/t;return c};
+// Последняя страховка: до .9 ничего не меняет, выше мягко скругляет
+const edge=()=>{const c=new Float32Array(4097);for(let i=0;i<4097;i++){const v=i/1024-2,a=Math.abs(v);c[i]=a<=.9?v:Math.sign(v)*(.9+.1*Math.tanh((a-.9)/.1))}return c};
+// Цепочка обработки. inn — вход, tap — звук после обработки, на нём же затухание, out — выход.
+// Громкость стоит до ограничителя: чем тише слушают, тем больше запаса под бас. Лишнее убирается заранее, поэтому ограничитель почти не работает и не хрипит
+function rack(x){const G=(v=1)=>{const g=x.createGain();g.gain.value=v;return g},B=(t,f,q)=>{const b=x.createBiquadFilter();b.type=t;b.frequency.value=f;b.Q.value=q;return b},O=(h,g,...to)=>{const o=x.createOscillator();o.frequency.value=h;o.connect(g);to.forEach(p=>g.connect(p));o.start()},line=a=>a.reduce((p,q)=>(p.connect(q),q));
+ const inn=G(),thru=G(),hp=[B('highpass',22,-5.3),B('highpass',22,2.3)],eq=HZ.map((h,i)=>B(i===9?'highshelf':'peaking',i===9?11e3:h,EQQ)),dir=G(),two=G(0),lo2=[B('lowpass',160,-3),B('lowpass',160,-3)],hi2=[B('highpass',160,-3),B('highpass',160,-3)],pre=G(),sh=x.createWaveShaper(),post=G(),mix=G(),vib=x.createDelay(.1),lp=[B('lowpass',2e4,-5.3),B('lowpass',2e4,2.3)],pan=x.createStereoPanner?x.createStereoPanner():G(),dry=G(),low=B('highpass',190,-3),cv=x.createConvolver(),wet=G(0),trim=G(),crk=G(0),tap=G(),vol=G(.5),lim=x.createDynamicsCompressor(),half=G(.5/1.068),cap=x.createWaveShaper(),out=G();
+ cap.curve=edge();vib.delayTime.value=.012;line([inn,...hp,...eq,dir,mix,vib,...lp,pan,dry,trim,tap,vol,lim,half,cap,out]);line([eq[9],two,...lo2,mix]);line([two,...hi2,pre,sh,post,mix]);line([lp[1],low,cv,wet,trim]);line([inn,thru,tap]);
+ lim.threshold.value=-1;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.02;lim.release.value=1;const d=x.createBufferSource();d.buffer=dust(x);d.loop=true;d.connect(crk);crk.connect(trim);d.start();
+ const spin=G(0),wow=G(0),swim=G(0);if(pan.pan)O(.1,spin,pan.pan);O(.55,wow,vib.delayTime);O(.23,swim,lp[0].detune,lp[1].detune);let k0=-1,r0=0,rt,F=null,Q=null,V=.5;
+ const to=(p,v,k=.07,now)=>{const t=x.currentTime;if(now)p.value=v;else{p.cancelScheduledValues(t);p.setTargetAtTime(v,t,k)}};
+ // «Оригинал» идёт мимо обработки. Остальное делаем похожим по громкости и заранее опускаем, если пики не влезут
+ const stage=now=>{if(!F)return;const on=F.p!=='off',e=Q.loud**-(Q.loud>1?.7:.8)*(1-F.rv/100*.12);to(trim.gain,on?e/Math.cbrt(1+(e*Q.peak*V/.82)**3):0,.09,now);to(thru.gain,on?0:1,.05,now)};
+ const set=(f,now)=>{F=f;const r=x.sampleRate,g=solve(f.e,r),k=.5+f.dr/100*4,top=r/2-50;Q=fore(f,g,r);const n=.5/Math.max(.3,Q.mid);g.forEach((v,i)=>to(eq[i].gain,v,.07,now));hp.forEach(h=>to(h.frequency,cutHi(f.hi),.07,now));lp.forEach(l=>to(l.frequency,Math.min(top,cutLo(f.lo)),.07,now));
+  // Перегруз получает звук одной силы и только выше 160 Гц, басы идут мимо него и не хрипят
+  if(f.dr&&k!==k0)sh.curve=bend(k0=k);to(dir.gain,f.dr?0:1,.05,now);to(two.gain,f.dr?1:0,.05,now);to(pre.gain,n,.07,now);to(post.gain,(Math.tanh(k)/k)**.8/n/2,.07,now);
+  const w=f.rv/100*1.15,go=()=>to(wet.gain,w,.12,now);to(dry.gain,1-f.rv/100*.4,.07,now);clearTimeout(rt);if(f.rv&&r0!==f.rl){if(now||!r0){cv.buffer=room(x,r0=f.rl);go()}else{to(wet.gain,0,.03);rt=setTimeout(()=>{cv.buffer=room(x,r0=f.rl);to(wet.gain,w,.12)},130)}}else go();
+  to(spin.gain,f.pn/100*.94,.3,now);to(wow.gain,f.wb/100*.004,.2,now);to(swim.gain,f.lo>60?f.wb*7:0,.2,now);to(crk.gain,f.cr/100*.17,.1,now);stage(now)};
+ return{inn,tap,out,set,vol(v,now){V=v;to(vol.gain,v,.03,now);stage(now)}}}
 // ---- Пульт: кривая, по которой можно водить пальцем, и пресеты. full — все ручки, для хозяина
 const DIAL=[['rv','Эхо',0,100,'%'],['sp','Скорость',60,150,'%'],['pn','Вращение вокруг головы (8D)',0,100,'%'],['lo','Приглушить верха',0,100,'%'],['hi','Убрать низы',0,100,'%'],['dr','Перегруз',0,100,'%'],['cr','Треск пластинки',0,100,'%']];
 const sic=(d,w=22)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -1129,23 +1143,23 @@ let au=null,vol=null,mut=false,want=0;view.i=0;const ql=()=>tracks(A.s,A.md);
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 const lev=()=>{if(vol===null){const v=A.mine?null:store('vol');vol=v===null||!(+v>=0&&+v<=100)?A.s.mus?.vol??50:+v}return vol};
 // Звук: выбор гостя важнее настройки трека. Движок включается, только когда он нужен
-let ac=null,rk=null,ana=null,loudN=null,fadeN=null,pick=null,stopT;
+let ac=null,rk=null,ana=null,pick=null,stopT;
 const now=()=>pick||sound(ql()[view.i]?.fx),moved=f=>f.p!=='off';
 A.sound=()=>{const f=now();return{...f,e:[...f.e]}};
 function wire(){if(!au||au._w)return!!rk;const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;
- try{if(!ac){ac=new C({latencyHint:'playback'});try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}rk=rack(ac);fadeN=ac.createGain();loudN=ac.createGain();ana=ac.createAnalyser();ana.fftSize=2048;ana.smoothingTimeConstant=.74;ana.minDecibels=-82;ana.maxDecibels=-14;rk.out.connect(fadeN);fadeN.connect(ana);fadeN.connect(loudN);loudN.connect(ac.destination);document.body.classList.remove('novol')}
+ try{if(!ac){ac=new C({latencyHint:'playback'});try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}rk=rack(ac);ana=ac.createAnalyser();ana.fftSize=2048;ana.smoothingTimeConstant=.74;ana.minDecibels=-82;ana.maxDecibels=-14;rk.tap.connect(ana);rk.out.connect(ac.destination);document.body.classList.remove('novol')}
   ac.createMediaElementSource(au).connect(rk.inn);au._w=1}catch(e){console.warn('звук',e);return!!au._w}return true}
 function tune(quick){const f=now();if(au){if(moved(f)&&!au._w)wire();for(const k of['preservesPitch','mozPreservesPitch','webkitPreservesPitch'])if(k in au)au[k]=f.sp===100;au.defaultPlaybackRate=au.playbackRate=f.sp/100}if(rk)rk.set(f,quick);loudness();$('.mus')?.classList.toggle('fxd',moved(f));const n=$('.mus .eqb span');if(n)n.textContent=moved(f)?sname(f):tl('Звук')}
 A.tune=tune;
-function loudness(){if(!au)return;const v=mut?0:lev()/100;if(au._w){au.volume=1;au.muted=false;loudN.gain.setTargetAtTime(v,ac.currentTime,.03)}else{au.volume=lev()/100;au.muted=mut}}
+function loudness(){if(!au)return;const v=mut?0:lev()/100;if(au._w){au.volume=1;au.muted=false;rk.vol(v)}else{au.volume=lev()/100;au.muted=mut}}
 function load(i){const q=ql();if(!q.length)return;view.i=(i%q.length+q.length)%q.length;const t=q[view.i];
  if(!au){au=new Audio();au.preload='metadata';au.onplay=au.onpause=au.onvolumechange=()=>musUI();au.ontimeupdate=au.onloadedmetadata=()=>pos();au.onended=()=>{if(ql().length>1)A.skip(1);else{au.currentTime=0;au.play().catch(()=>{})}}}
  if(au.dataset.id!==t.id){au.dataset.id=t.id;const u=src(t.id,1);if(/^https?:/.test(u)&&new URL(u).origin!==location.origin)au.crossOrigin='anonymous';au.src=u}tune();return t}
 const first=()=>A.s.mus.sh?Math.random()*ql().length|0:view.i;
 A.music=async(on,slow)=>{if(!ql().length)return A.say('Сначала загрузи трек');if(!au){load(first());A.draw()}clearTimeout(stopT);
- if(on??(au.paused||!want))try{want=1;const f=now();if(moved(f)||A.s.mus.bt&&!IOS)wire();tune();if(ac&&au._w){if(ac.state!=='running')ac.resume();const t=ac.currentTime,g=fadeN.gain;g.cancelScheduledValues(t);if(au.paused)g.setValueAtTime(0,t);g.linearRampToValueAtTime(1,t+(slow?1.6:.35))}await au.play();if('mediaSession'in navigator){const t=ql()[view.i],M=navigator.mediaSession;M.metadata=new MediaMetadata({title:t.t||tl('Мой трек'),artist:t.a||loc(A.s,'name'),artwork:t.c&&A.md[t.c]?[{src:new URL(A.md[t.c],location).href,sizes:'480x480'}]:[]});M.setActionHandler('play',()=>A.music(true));M.setActionHandler('pause',()=>A.music(false));if(ql().length>1){M.setActionHandler('nexttrack',()=>A.skip(1));M.setActionHandler('previoustrack',()=>A.skip(-1))}}}catch(e){want=0;if(e.name!=='AbortError')A.say(tl('Браузер не дал включить звук. Нажми ещё раз'))}else A.hush()};
+ if(on??(au.paused||!want))try{want=1;const f=now();if(moved(f)||!IOS)wire();tune();if(ac&&au._w){if(ac.state!=='running')ac.resume();const t=ac.currentTime,g=rk.tap.gain;g.cancelScheduledValues(t);if(au.paused)g.setValueAtTime(0,t);g.linearRampToValueAtTime(1,t+(slow?1.6:.35))}await au.play();if('mediaSession'in navigator){const t=ql()[view.i],M=navigator.mediaSession;M.metadata=new MediaMetadata({title:t.t||tl('Мой трек'),artist:t.a||loc(A.s,'name'),artwork:t.c&&A.md[t.c]?[{src:new URL(A.md[t.c],location).href,sizes:'480x480'}]:[]});M.setActionHandler('play',()=>A.music(true));M.setActionHandler('pause',()=>A.music(false));if(ql().length>1){M.setActionHandler('nexttrack',()=>A.skip(1));M.setActionHandler('previoustrack',()=>A.skip(-1))}}}catch(e){want=0;if(e.name!=='AbortError')A.say(tl('Браузер не дал включить звук. Нажми ещё раз'))}else A.hush()};
 // Пауза с затуханием, если звук идёт через движок
-A.hush=()=>{want=0;if(!au||au.paused)return;if(!au._w)return au.pause();const t=ac.currentTime,g=fadeN.gain;g.cancelScheduledValues(t);g.setTargetAtTime(0,t,.06);const a=au;stopT=setTimeout(()=>{a.pause();setTimeout(()=>{if(!want&&ac?.state==='running')ac.suspend()},200)},240);musUI()};
+A.hush=()=>{want=0;if(!au||au.paused)return;if(!au._w)return au.pause();const t=ac.currentTime,g=rk.tap.gain;g.cancelScheduledValues(t);g.setTargetAtTime(0,t,.06);const a=au;stopT=setTimeout(()=>{a.pause();setTimeout(()=>{if(!want&&ac?.state==='running')ac.suspend()},200)},240);musUI()};
 A.skip=d=>{const n=ql().length;let i=view.i+d;if(A.s.mus.sh&&n>2&&d>0)do i=Math.random()*n|0;while(i===view.i);load(i);A.draw();A.music(true)};
 A.play=i=>{if(au&&view.i===i&&!au.paused&&want)return A.hush();load(i);A.draw();A.music(true)};
 A.vol=v=>{vol=v;mut=false;loudness();musUI()};A.on=()=>au&&!au.paused&&want?view.i:-1;
@@ -1154,14 +1168,12 @@ function musUI(){const m=$('.mus');if(!m)return;const on=!!au&&!au.paused&&!!wan
  if(o){const z=q?'mute':'vol';if(o.dataset.i!==z){const had=o.dataset.i;o.dataset.i=z;o.innerHTML=MI[z];if(had)swapI(o)}o.setAttribute('aria-label',tl(q?'Включить звук':'Выключить звук'))}if(v){v.value=mut?0:lev();v.style.setProperty('--f',v.value+'%')}const f=now(),n=$('.eqb span',m);m.classList.toggle('fxd',moved(f));if(n)n.textContent=moved(f)?sname(f):tl('Звук');pos();A.onmus?.()}
 function pos(){const m=$('.mus'),k=m&&$('.seek',m);if(!k)return;const d=(au&&isFinite(au.duration)&&au.duration)||ql()[view.i]?.d||0,c=au?au.currentTime:0,[a,b]=m.querySelectorAll('.arow time');k.max=d||1;k.value=c;k.style.setProperty('--f',(d?c/d*100:0)+'%');const x=mmss(c),y=mmss(d);if(a.textContent!==x)a.textContent=x;if(b.textContent!==y)b.textContent=y;k.setAttribute('aria-valuetext',x+' / '+y)}
 $('#page').addEventListener('input',e=>{const t=e.target;if(t.classList.contains('lvl')){A.vol(+t.value);if(!A.mine)store('vol',t.value)}else if(t.classList.contains('seek')){if(!au)load(view.i);const go=()=>{au.currentTime=Math.min(+t.value,(au.duration||1)-.2);pos()};au.readyState?go():au.addEventListener('loadedmetadata',go,{once:true})}});
-// Спектр: 40 полосок от низких частот к высоким, и сила удара баса для анимаций
-const desks=new Set();let fd=null,bars=new Float32Array(40),bt=0,bLo=.2,bHi=.5;A.desks=desks;
-function hear(dt){const live=ana&&au&&!au.paused&&want;if(!live&&bt<.002&&!desks.size&&!bars.some(v=>v>.002))return;
- if(live){fd=fd||new Uint8Array(ana.frequencyBinCount);ana.getByteFrequencyData(fd);const hz=ac.sampleRate/ana.fftSize;for(let i=0;i<40;i++){const a=Math.max(1,30*Math.pow(560,i/40)/hz|0),b=Math.max(a+1,Math.ceil(30*Math.pow(560,(i+1)/40)/hz));let v=0;for(let k=a;k<b&&k<fd.length;k++)v=Math.max(v,fd[k]);v/=255;bars[i]=Math.max(v,bars[i]-dt*1.8)}
-  let l=0;const n=Math.max(2,Math.ceil(150/hz));for(let k=1;k<=n;k++)l+=fd[k]||0;l/=n*255;bLo+=(l-bLo)*(l<bLo?.3:.012);bHi+=(l-bHi)*(l>bHi?.3:.012);const h=clamp((l-bLo)/Math.max(.12,bHi-bLo),0,1)**2;bt=Math.max(h,bt-dt*3.6)}
- else{for(let i=0;i<40;i++)bars[i]*=.9;bt*=.9}
+// Спектр: 40 полосок от низких частот к высоким, видны только в плеере и на пульте
+const desks=new Set();let fd=null,bars=new Float32Array(40);A.desks=desks;
+function hear(dt){const live=ana&&au&&!au.paused&&want;if(!live&&!desks.size&&!bars.some(v=>v>.002))return;
+ if(live){fd=fd||new Uint8Array(ana.frequencyBinCount);ana.getByteFrequencyData(fd);const hz=ac.sampleRate/ana.fftSize;for(let i=0;i<40;i++){const a=Math.max(1,30*Math.pow(560,i/40)/hz|0),b=Math.max(a+1,Math.ceil(30*Math.pow(560,(i+1)/40)/hz));let v=0;for(let k=a;k<b&&k<fd.length;k++)v=Math.max(v,fd[k]);v/=255;bars[i]=Math.max(v,bars[i]-dt*1.8)}}
+ else for(let i=0;i<40;i++)bars[i]*=.9;
  const c=$('.spc');if(c){const w=c.clientWidth,g=c.clientHeight;if(w){if(c.width!==w){c.width=w;c.height=g}const x=c.getContext('2d');x.clearRect(0,0,w,g);x.fillStyle='#fff';const q=w/40;for(let i=0;i<40;i++){const v=bars[i]*g*.92;if(v<1)continue;x.globalAlpha=.16+.34*bars[i];x.beginPath();x.roundRect(i*q+1.5,g-v,q-3,v+4,3);x.fill()}}}
- if(A.s.mus?.bt&&!calm.matches){const a=$('.ava'),k=1+bt*.075;if(a)a.style.scale=bt>.004?k:'';glc.style.scale=bm.style.scale=bt>.004?1+bt*.022:'';dc.style.filter=bt>.004?`brightness(${1+bt*.5})`:'';if(bt>.96&&K&&rnd(0,1)<.25){const r=a?.getBoundingClientRect();if(r&&r.bottom>0)burst(r.left+r.width/2,r.top+r.height/2)}}
  for(const d of desks)if(d.root.isConnected)d.draw(live?bars:null);else desks.delete(d)}
 // Окно звука для гостя
 let sndW=null;
@@ -1363,7 +1375,7 @@ fx:()=>`${WHICH()}${seg('Как всё появляется','L.in',[...Object.e
 mus:()=>{const m=A.s.mus,q=m?.l||[];return`<div class="bs">${up('mus',q.length?'Добавить ещё трек':'Загрузить музыку','plus')}</div><p class="note">MP3, M4A или WAV до ${AMAX} МБ. Название, исполнитель и обложка возьмутся из самого файла, если они там есть.</p>
 ${q.length?`<ul id="trk">${q.map((t,i)=>`<li data-t="${t.id}"><button type="button" class="tc" data-up="cov" data-v="${t.id}" aria-label="Сменить обложку">${t.c&&A.md[t.c]?`<img alt="" src="${at(A.md[t.c])}">`:NOTE}<span>${svg('img',16)}</span></button><div class="ti"><input type="text" data-tk="t" value="${at(t.t)}" placeholder="Название" aria-label="Название трека" maxlength="80" autocomplete="off"><input type="text" data-tk="a" value="${at(t.a)}" placeholder="Исполнитель" aria-label="Исполнитель" maxlength="80" autocomplete="off"></div>
 <div class="tb"><button type="button" class="ib" data-tb="play" aria-label="Послушать">${MI.play}</button><span>${mmss(t.d)}</span>${t.c?'<button type="button" class="nc" data-tb="nocov">Без обложки</button>':''}<button type="button" class="ib" data-tb="up" ${i?'':'disabled'} aria-label="Выше">${svg('up',22)}</button><button type="button" class="ib" data-tb="dn" ${i<q.length-1?'':'disabled'} aria-label="Ниже">${svg('down',22)}</button><button type="button" class="ib" data-tb="del" aria-label="Удалить трек">${svg('trash',22)}</button></div><button type="button" class="b snb" data-tb="fx" aria-expanded="${fxT===t.id}">${sic(SOWN[2],22)}<span>Звук: ${sname(sound(t.fx))}</span>${svg(fxT===t.id?'up':'down',20)}</button>${fxT===t.id?`<div class="dsk">${desk(sound(t.fx),1)}${q.length>1?'<button type="button" class="b" data-tb="all">Поставить этот звук всем трекам</button>':''}</div>`:''}</li>`).join('')}</ul>
-${seg('Вид плеера','mus.look',[['vinyl','Пластинка'],['cover','Обложка'],['mini','Только кнопка звука']])}${rng('Громкость при входе','mus.vol',5,100,5,'%')}${q.length>1?tog('Вперемешку','mus.sh','Треки играют в случайном порядке'):''}${tog('Гости могут менять звук','mus.eqb','Кнопка «Звук» в плеере: те же пресеты и эквалайзер')}${tog('Страница двигается под музыку','mus.bt','Фон и аватарка пульсируют от баса')}${tog('Экран входа','gate','Гость нажмёт, и музыка заиграет сама. Без него браузеры включать её не дают')}`:''}`},
+${seg('Вид плеера','mus.look',[['vinyl','Пластинка'],['cover','Обложка'],['mini','Только кнопка звука']])}${rng('Громкость при входе','mus.vol',5,100,5,'%')}${q.length>1?tog('Вперемешку','mus.sh','Треки играют в случайном порядке'):''}${tog('Гости могут менять звук','mus.eqb','Кнопка «Звук» в плеере: те же пресеты и эквалайзер')}${tog('Экран входа','gate','Гость нажмёт, и музыка заиграет сама. Без него браузеры включать её не дают')}`:''}`},
 more:()=>{const m=A.s.mus?.l?.length,n=Object.values(usedMd()).reduce((a,b)=>a+b.length,0);return`<claude-share hidden><button type="button" class="b wide">${svg('share',20)}Поделиться страницей</button></claude-share><p class="note cl">Это копия в Claude. Сайт, который видят люди, меняется здесь: <a href="https://reflowdev.github.io/S/edit/" target="_blank" rel="noopener noreferrer">reflowdev.github.io/S/edit/</a></p><h3>Экран входа</h3>${tog('Экран входа','gate',m?'Гость нажмёт, и сразу заиграет музыка':'Страница откроется после нажатия')}${A.s.gate?txt('Надпись на входе','gt','Нажми, чтобы войти',60)+(A.s.eng?txt('Надпись по-английски','en.gt',auto(A.s.gt)||A.s.gt||'Tap to enter',60):''):''}
 <h3>Тёмная и светлая</h3>${tog('Кнопка темы для гостей','th','Солнце или луна в углу сайта')}${A.s.th?tog('Тема как на устройстве гостя','tha','Если выключено, сначала видна твоя основная'):''}<h3>Английский</h3>${tog('Английская версия','eng','Включается сама у тех, у кого браузер не на русском')}<h3>Свой адрес</h3><p class="note">Страницу можно скачать одним файлом и выложить на любой хостинг: Netlify, GitHub Pages, свой домен. Редактора в файле нет, только готовый сайт.</p><div class="bs"><button type="button" class="b" data-act="dl">${svg('dl',20)}Скачать сайт</button><button type="button" class="b" data-act="cp">${svg('copy',20)}Скопировать код</button></div>
 <h3>Место</h3><p class="note">${DISK?'Музыка и видео лежат отдельными файлами, поэтому страница открывается быстро. Трек до 15 МБ, видео до 25 МБ.':`Фото, видео и музыка занимают ${mb(n)} из 14 МБ.`}</p><div class="bs"><button type="button" class="b" data-act="reset">${svg('trash',20)}Начать заново</button></div>`}};
